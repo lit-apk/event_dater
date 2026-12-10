@@ -1,58 +1,50 @@
 package top.lighilit.event_dater
 
-import android.content.res.Configuration
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import top.lighilit.event_dater.ui.AppNavigation
+import top.lighilit.event_dater.ui.screens.RecordingNotificationHolder
 import top.lighilit.event_dater.ui.theme.EventDaterTheme
 
 class MainActivity : ComponentActivity() {
-    private var uiMode = 0
-    override fun onConfigurationChanged(newConfig: Configuration) {
-        super.onConfigurationChanged(newConfig)
-        if (newConfig.uiMode and Configuration.UI_MODE_NIGHT_MASK != uiMode) {
-            uiMode = newConfig.uiMode
-            recreate()
-        }
-    }
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        uiMode = resources.configuration.uiMode
         enableEdgeToEdge()
+
+        val repository = (application as App).repository
+        val auth = (application as App).auth
+        handleStopIntent(intent)
+
         setContent {
             EventDaterTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = MaterialTheme.colorScheme.background
+                ) {
+                    AppNavigation(repository = repository, auth = auth)
                 }
             }
         }
     }
-}
 
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handleStopIntent(intent)
+    }
 
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    EventDaterTheme {
-        Greeting("Android")
+    private fun handleStopIntent(intent: Intent?) {
+        if (intent?.action == App.ACTION_STOP_RECORDING) {
+            val notificationId = intent.getIntExtra("notificationId", -1)
+            if (notificationId != -1) {
+                RecordingNotificationHolder.onStopClicked?.invoke(notificationId)
+            }
+        }
     }
 }
