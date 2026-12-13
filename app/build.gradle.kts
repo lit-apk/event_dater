@@ -12,7 +12,7 @@ android {
 
     defaultConfig {
         applicationId = "top.lighilit.event_dater"
-        minSdk = 24
+        minSdk = 26
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"

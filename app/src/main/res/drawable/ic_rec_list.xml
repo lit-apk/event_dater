@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="420"
+    android:viewportHeight="420">
+
+    <!-- background -->
+    <path
+        android:fillColor="@color/rec_bg"
+        android:pathData="M0,0 H420 V420 H0 Z" />
+
+    <!-- list item 1 -->
+    <path
+        android:fillColor="@color/rec_surface"
+        android:strokeColor="@color/rec_border"
+        android:strokeWidth="1"
+        android:pathData="M34,190 H386 A14,14 0 0 1 400,204 V236 A14,14 0 0 1 386,250 H34 A14,14 0 0 1 20,236 V204 A14,14 0 0 1 34,190 Z" />
+
+    <!-- list item 2 -->
+    <path
+        android:fillColor="@color/rec_surface"
+        android:strokeColor="@color/rec_border"
+        android:strokeWidth="1"
+        android:pathData="M34,260 H386 A14,14 0 0 1 400,274 V306 A14,14 0 0 1 386,320 H34 A14,14 0 0 1 20,306 V274 A14,14 0 0 1 34,260 Z" />
+
+    <!-- faux drop-shadow under the last item (layered translucent rounded rects) -->
+    <path
+        android:fillColor="@color/rec_shadow_1"
+        android:pathData="M32,342 H388 A18,18 0 0 1 406,360 V384 A18,18 0 0 1 388,402 H32 A18,18 0 0 1 14,384 V360 A18,18 0 0 1 32,342 Z" />
+    <path
+        android:fillColor="@color/rec_shadow_2"
+        android:pathData="M33,339 H387 A16,16 0 0 1 403,355 V383 A16,16 0 0 1 387,399 H33 A16,16 0 0 1 17,383 V355 A16,16 0 0 1 33,339 Z" />
+    <path
+        android:fillColor="@color/rec_shadow_3"
+        android:pathData="M34,337 H386 A14,14 0 0 1 400,351 V381 A14,14 0 0 1 386,395 H34 A14,14 0 0 1 20,381 V351 A14,14 0 0 1 34,337 Z" />
+
+    <!-- list item 3 (shadowed) -->
+    <path
+        android:fillColor="@color/rec_surface"
+        android:strokeColor="@color/rec_border_strong"
+        android:strokeWidth="1"
+        android:pathData="M34,330 H386 A14,14 0 0 1 400,344 V376 A14,14 0 0 1 386,390 H34 A14,14 0 0 1 20,376 V344 A14,14 0 0 1 34,330 Z" />
+
+    <!-- red rec dot -->
+    <path
+        android:fillColor="@color/rec_accent"
+        android:pathData="M118,105 A38,38 0 1 1 42,105 A38,38 0 1 1 118,105 Z" />
+
+    <!-- REC letters (text is not supported by VectorDrawable, so drawn as strokes) -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="@color/rec_text"
+        android:strokeWidth="11"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M142,132 V76 H172 A14,14 0 0 1 172,104 H142 M164,104 L190,134" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="@color/rec_text"
+        android:strokeWidth="11"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M244,76 H206 V132 H244 M206,104 H236" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="@color/rec_text"
+        android:strokeWidth="11"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M312,86 C284,74 258,86 258,106 C258,126 284,136 312,124" />
+</vector>

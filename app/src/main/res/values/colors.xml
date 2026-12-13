@@ -7,4 +7,14 @@
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <color name="rec_bg">#FFD5D8DC</color>
+    <color name="rec_surface">#FFEEF0F2</color>
+    <color name="rec_border">#FFB9BEC5</color>
+    <color name="rec_border_strong">#FF9AA1A9</color>
+    <color name="rec_text">#FF33383E</color>
+    <color name="rec_accent">#FFD93B3B</color>
+    <color name="rec_shadow_1">#0F000000</color>
+    <color name="rec_shadow_2">#1A000000</color>
+    <color name="rec_shadow_3">#26000000</color>
 </resources>
