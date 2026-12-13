@@ -36,7 +36,11 @@ class DataRepository(private val db: AppDatabase) {
 
     suspend fun deletePointRecord(record: EventPointEntity) = pointDao.deleteRecord(record)
 
+    suspend fun updatePointRecord(record: EventPointEntity) = pointDao.updateRecord(record)
+
     suspend fun deleteDurationRecord(record: EventDurationEntity) = durationDao.deleteRecord(record)
+
+    suspend fun updateDurationRecord(record: EventDurationEntity) = durationDao.updateRecord(record)
 
     suspend fun deletePointWithIds(ids: List<Long>) = pointDao.deleteWithIds(ids)
 

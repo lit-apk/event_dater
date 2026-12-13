@@ -45,6 +45,9 @@ interface EventPointDao {
     @Insert
     suspend fun insertRecords(records: List<EventPointEntity>)
 
+    @Update
+    suspend fun updateRecord(record: EventPointEntity)
+
     @Delete
     suspend fun deleteRecord(record: EventPointEntity)
 
@@ -68,6 +71,9 @@ interface EventDurationDao {
 
     @Insert
     suspend fun insertRecords(records: List<EventDurationEntity>)
+
+    @Update
+    suspend fun updateRecord(record: EventDurationEntity)
 
     @Delete
     suspend fun deleteRecord(record: EventDurationEntity)

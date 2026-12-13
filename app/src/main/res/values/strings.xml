@@ -82,6 +82,11 @@
     <string name="delete">Delete</string>
     <string name="collapse">Collapse</string>
     <string name="expand">Expand</string>
+    <string name="edit_record">Edit Record</string>
+    <string name="date_label">Date (yyyy-MM-dd)</string>
+    <string name="time_label">Time (HH:mm:ss)</string>
+    <string name="end_date_label">End date (yyyy-MM-dd)</string>
+    <string name="end_time_label">End time (HH:mm:ss)</string>
 
     <!-- Day names -->
     <string name="day_sun">Sun</string>

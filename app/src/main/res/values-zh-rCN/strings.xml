@@ -80,6 +80,11 @@
     <string name="delete">删除</string>
     <string name="collapse">收起</string>
     <string name="expand">展开</string>
+    <string name="edit_record">编辑记录</string>
+    <string name="date_label">日期 (yyyy-MM-dd)</string>
+    <string name="time_label">时间 (HH:mm:ss)</string>
+    <string name="end_date_label">结束日期 (yyyy-MM-dd)</string>
+    <string name="end_time_label">结束时间 (HH:mm:ss)</string>
 
     <!-- Day names -->
     <string name="day_sun">日</string>

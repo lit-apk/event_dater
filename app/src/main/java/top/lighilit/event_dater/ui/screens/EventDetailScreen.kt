@@ -18,10 +18,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.Popup
 import top.lighilit.event_dater.R
 import top.lighilit.event_dater.data.DataRepository
+import top.lighilit.event_dater.data.EventDurationEntity
 import top.lighilit.event_dater.data.EventEntity
+import top.lighilit.event_dater.data.EventPointEntity
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.*
@@ -234,6 +237,8 @@ fun ViewTabContent(
     var selectorMode by remember { mutableStateOf(false) }
     val selectedIds = remember { mutableStateListOf<Long>() }
     val scope = rememberCoroutineScope()
+    var editingPoint by remember { mutableStateOf<EventPointEntity?>(null) }
+    var editingDuration by remember { mutableStateOf<EventDurationEntity?>(null) }
 
     Column(modifier = modifier) {
         PrimaryTabRow(selectedTabIndex = if (showCalendar) 1 else 0) {
@@ -269,16 +274,20 @@ fun ViewTabContent(
                 val grouped = records.groupBy { it.date }
                 CalendarGridView(
                     datesWithRecords = grouped.keys,
-                    recordsForDate = { date -> grouped[date]?.map { "${it.time} - ${it.timeEnd}" } ?: emptyList() }
+                    recordsForDate = { date ->
+                        grouped[date]?.map { record ->
+                            val (start, end) = durationSpanLabels(record)
+                            "$start $end"
+                        } ?: emptyList()
+                    }
                 )
             } else {
-                GroupedList(
-                    grouped = remember(records) { records.groupBy { it.date } },
-                    itemIds = { records -> records.map { it.id } },
-                    itemLabel = { record -> "${(record as top.lighilit.event_dater.data.EventDurationEntity).time} - ${record.timeEnd}" },
+                DurationRecordList(
+                    records = records,
                     selectorMode = selectorMode,
                     selectedIds = selectedIds,
-                    onToggleSelection = toggleSelection
+                    onToggleSelection = toggleSelection,
+                    onItemClick = { record -> editingDuration = record }
                 )
             }
         } else {
@@ -293,13 +302,48 @@ fun ViewTabContent(
                 GroupedList(
                     grouped = remember(records) { records.groupBy { it.date } },
                     itemIds = { records -> records.map { it.id } },
-                    itemLabel = { record -> (record as top.lighilit.event_dater.data.EventPointEntity).time },
+                    itemLabel = { record -> record.time },
                     selectorMode = selectorMode,
                     selectedIds = selectedIds,
-                    onToggleSelection = toggleSelection
+                    onToggleSelection = toggleSelection,
+                    onItemClick = { record -> editingPoint = record }
                 )
             }
         }
+    }
+
+    editingPoint?.let { record ->
+        RecordEditDialog(
+            date = record.date,
+            time = record.time,
+            showEnd = false,
+            onDismiss = { editingPoint = null },
+            onConfirm = { date, time, _, _ ->
+                scope.launch {
+                    repository.updatePointRecord(record.copy(date = date, time = time))
+                }
+                editingPoint = null
+            }
+        )
+    }
+
+    editingDuration?.let { record ->
+        RecordEditDialog(
+            date = record.date,
+            time = record.time,
+            showEnd = true,
+            endDate = record.dateEnd,
+            endTime = record.timeEnd,
+            onDismiss = { editingDuration = null },
+            onConfirm = { date, time, endDate, endTime ->
+                scope.launch {
+                    repository.updateDurationRecord(
+                        record.copy(date = date, time = time, dateEnd = endDate, timeEnd = endTime)
+                    )
+                }
+                editingDuration = null
+            }
+        )
     }
 }
 
@@ -330,7 +374,8 @@ fun <T> GroupedList(
     itemLabel: (T) -> String,
     selectorMode: Boolean = false,
     selectedIds: List<Long> = emptyList(),
-    onToggleSelection: (Long) -> Unit = {}
+    onToggleSelection: (Long) -> Unit = {},
+    onItemClick: (T) -> Unit = {}
 ) {
     val expandedDates = remember { mutableStateListOf<String>() }
 
@@ -364,12 +409,51 @@ fun <T> GroupedList(
                         label = itemLabel(record),
                         isSelected = isSelected,
                         selectorMode = selectorMode,
-                        onClick = { if (selectorMode) onToggleSelection(id) },
+                        onClick = { if (selectorMode) onToggleSelection(id) else onItemClick(record) },
                         onLongClick = { onToggleSelection(id) }
                     )
                 }
             }
         }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun DurationRecordList(
+    records: List<EventDurationEntity>,
+    selectorMode: Boolean = false,
+    selectedIds: List<Long> = emptyList(),
+    onToggleSelection: (Long) -> Unit = {},
+    onItemClick: (EventDurationEntity) -> Unit = {}
+) {
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+        contentPadding = PaddingValues(vertical = 8.dp)
+    ) {
+        items(records, key = { it.id }) { record ->
+            val isSelected = selectedIds.contains(record.id)
+            val (startLabel, endLabel) = durationSpanLabels(record)
+            SelectableRecordCard(
+                label = startLabel,
+                sublabel = endLabel,
+                isSelected = isSelected,
+                selectorMode = selectorMode,
+                onClick = { if (selectorMode) onToggleSelection(record.id) else onItemClick(record) },
+                onLongClick = { onToggleSelection(record.id) }
+            )
+        }
+    }
+}
+
+private fun durationSpanLabels(record: EventDurationEntity): Pair<String, String> {
+    return if (record.date == record.dateEnd) {
+        "${record.date} ${record.time}" to "→ ${record.timeEnd}"
+    } else {
+        "${record.date} ${record.time}" to "→ ${record.dateEnd} ${record.timeEnd}"
     }
 }
 
@@ -412,7 +496,8 @@ fun SelectableRecordCard(
     isSelected: Boolean,
     selectorMode: Boolean,
     onClick: () -> Unit,
-    onLongClick: () -> Unit
+    onLongClick: () -> Unit,
+    sublabel: String? = null
 ) {
     Card(
         modifier = Modifier
@@ -430,7 +515,16 @@ fun SelectableRecordCard(
                 Checkbox(checked = isSelected, onCheckedChange = { onClick() })
                 Spacer(modifier = Modifier.width(8.dp))
             }
-            Text(text = label, style = MaterialTheme.typography.bodyMedium)
+            Column {
+                Text(text = label, style = MaterialTheme.typography.bodyMedium)
+                if (sublabel != null) {
+                    Text(
+                        text = sublabel,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
         }
     }
 }
@@ -709,6 +803,78 @@ fun EditDescDialog(
         confirmButton = { TextButton(onClick = { onConfirm(desc) }) { Text(stringResource(R.string.save)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } }
     )
+}
+
+@Composable
+fun RecordEditDialog(
+    date: String,
+    time: String,
+    showEnd: Boolean,
+    endDate: String = "",
+    endTime: String = "",
+    onDismiss: () -> Unit,
+    onConfirm: (date: String, time: String, endDate: String, endTime: String) -> Unit
+) {
+    var dateText by remember { mutableStateOf(date) }
+    var timeText by remember { mutableStateOf(time) }
+    var endDateText by remember { mutableStateOf(endDate) }
+    var endTimeText by remember { mutableStateOf(endTime) }
+
+    Dialog(onDismissRequest = onDismiss) {
+        Card(elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)) {
+            Column(modifier = Modifier.padding(20.dp)) {
+                Text(
+                    text = stringResource(R.string.edit_record),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.padding(bottom = 12.dp)
+                )
+                OutlinedTextField(
+                    value = dateText,
+                    onValueChange = { dateText = it },
+                    label = { Text(stringResource(R.string.date_label)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                OutlinedTextField(
+                    value = timeText,
+                    onValueChange = { timeText = it },
+                    label = { Text(stringResource(R.string.time_label)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                if (showEnd) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    OutlinedTextField(
+                        value = endDateText,
+                        onValueChange = { endDateText = it },
+                        label = { Text(stringResource(R.string.end_date_label)) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    OutlinedTextField(
+                        value = endTimeText,
+                        onValueChange = { endTimeText = it },
+                        label = { Text(stringResource(R.string.end_time_label)) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 16.dp),
+                    horizontalArrangement = Arrangement.End
+                ) {
+                    TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+                    TextButton(
+                        onClick = { onConfirm(dateText, timeText, endDateText, endTimeText) }
+                    ) { Text(stringResource(R.string.save)) }
+                }
+            }
+        }
+    }
 }
 
 @Composable
