@@ -37,6 +37,11 @@ fun SettingsScreen(
     var message by remember { mutableStateOf<String?>(null) }
     var pendingImport by remember { mutableStateOf<((Boolean) -> Unit)?>(null) }
 
+    val exportSuccessMsg = stringResource(R.string.export_success)
+    val importSuccessMsg = stringResource(R.string.import_success)
+    val exportFailedFmt = stringResource(R.string.export_failed)
+    val importFailedFmt = stringResource(R.string.import_failed)
+
     fun hasData(): Boolean = kotlinx.coroutines.runBlocking {
         repository.exportData().events.isNotEmpty()
     }
@@ -45,9 +50,9 @@ fun SettingsScreen(
         scope.launch {
             try {
                 if (append) repository.appendData(data) else repository.importData(data)
-                message = context.getString(R.string.import_success)
+                message = importSuccessMsg
             } catch (e: Exception) {
-                message = context.getString(R.string.import_failed, e.message ?: "")
+                message = String.format(java.util.Locale.getDefault(), importFailedFmt, e.message ?: "")
             }
         }
     }
@@ -58,9 +63,9 @@ fun SettingsScreen(
                 context.contentResolver.openInputStream(uri)?.use { input ->
                     repository.importSqlite(context, input, append)
                 }
-                message = context.getString(R.string.import_success)
+                message = importSuccessMsg
             } catch (e: Exception) {
-                message = context.getString(R.string.import_failed, e.message ?: "")
+                message = String.format(java.util.Locale.getDefault(), importFailedFmt, e.message ?: "")
             }
         }
     }
@@ -73,9 +78,9 @@ fun SettingsScreen(
                 try {
                     val json = exportToJson(repository.exportData())
                     context.contentResolver.openOutputStream(uri)?.use { it.write(json.toByteArray()) }
-                    message = context.getString(R.string.export_success)
+                    message = exportSuccessMsg
                 } catch (e: Exception) {
-                    message = context.getString(R.string.export_failed, e.message ?: "")
+                    message = String.format(java.util.Locale.getDefault(), exportFailedFmt, e.message ?: "")
                 }
             }
         }
@@ -97,7 +102,7 @@ fun SettingsScreen(
                         doImportJson(data, false)
                     }
                 } catch (e: Exception) {
-                    message = context.getString(R.string.import_failed, e.message ?: "")
+                    message = String.format(java.util.Locale.getDefault(), importFailedFmt, e.message ?: "")
                 }
             }
         }
@@ -112,9 +117,9 @@ fun SettingsScreen(
                     context.contentResolver.openOutputStream(uri)?.use { out ->
                         repository.exportSqlite(context, out)
                     }
-                    message = context.getString(R.string.export_success)
+                    message = exportSuccessMsg
                 } catch (e: Exception) {
-                    message = context.getString(R.string.export_failed, e.message ?: "")
+                    message = String.format(java.util.Locale.getDefault(), exportFailedFmt, e.message ?: "")
                 }
             }
         }
@@ -161,7 +166,7 @@ fun SettingsScreen(
                 Spacer(modifier = Modifier.height(8.dp))
                 Card(
                     colors = CardDefaults.cardColors(
-                        containerColor = if (msg == context.getString(R.string.export_success) || msg == context.getString(R.string.import_success))
+                        containerColor = if (msg == exportSuccessMsg || msg == importSuccessMsg)
                             MaterialTheme.colorScheme.primaryContainer
                         else MaterialTheme.colorScheme.errorContainer
                     )
