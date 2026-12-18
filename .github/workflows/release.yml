@@ -12,4 +12,6 @@ jobs:
   release:
     uses: lit-apk/build-upload-release/.github/workflows/release.yml@master
     secrets: inherit
+    with:
+      release: false
 
